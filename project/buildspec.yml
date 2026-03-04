@@ -1,0 +1,30 @@
+version: 0.2
+
+phases:
+  install:
+    runtime-versions:
+      docker: 20
+    commands:
+      - echo Installing dependencies
+
+  pre_build:
+    commands:
+      - curl "https://awscli.amazonaws.com/awscli-exe-linux-x86_64.zip" -o "awscliv2.zip"
+      - apt install unzip
+      - unzip awscliv2.zip
+      - sudo ./aws/install  
+      - echo Logging in to Amazon ECR
+      - aws --version
+      - aws ecr get-login-password --region us-east-2 | docker login --username AWS --password-stdin 410974773240.dkr.ecr.us-east-2.amazonaws.com
+
+  build:
+    commands:
+      - echo Build started on `date`
+      - docker build -t brain-app .
+      - docker tag brain-app:latest 410974773240.dkr.ecr.us-east-2.amazonaws.com/jagadish/project:latest
+
+  post_build:
+    commands:
+      - echo Pushing Docker image
+      - docker push 410974773240.dkr.ecr.us-east-2.amazonaws.com/jagadish/project:latest
+      - echo Build completed on `date`
